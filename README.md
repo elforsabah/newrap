@@ -1,34 +1,24 @@
-  METHOD checkbmsnotstarted.
+extend view entity /PLCE/R_PDServiceExtCustom with
+  association [0..1] to ZI_WR_SERVICE_EXTCUSTOM as _ExtCustomHelper
+    on _ExtCustomHelper.ServiceUUID = $projection.ServiceUUID
+{
+  /plce/tpdsrvcst.zz_tech_fachbe,
+  /plce/tpdsrvcst.zz_discrepancy,
+  /plce/tpdsrvcst.zz_reactiontime,
+  /plce/tpdsrvcst.zz_vehicleinfo,
+  /plce/tpdsrvcst.zz_order_date,
+  /plce/tpdsrvcst.zz_timeadjustment,
+  _ExtCustomHelper.zz_pobjnr_main,
+  _ExtCustomHelper.zz_informational_group,
+  /plce/tpdsrvcst.wdplantnr,
+  /plce/tpdsrvcst.zz_bms_status,
 
-    " Lock in BMS status BEGONNEN (07_Change_Lock 3.2): a started service cannot be saved.
-    " Fires only for changes on Service itself, not on ExtCustom, so the status
-    " write of ZWR_BMS_UPDATE_SERVICE and PopulateExtCustomFromOrder pass.
-    READ ENTITIES OF /plce/r_pdservice IN LOCAL MODE
-      ENTITY service
-      FIELDS ( serviceuuid referenceid )
-      WITH CORRESPONDING #( keys )
-      RESULT DATA(lt_services).
+  _ExtCustomHelper.wdplantnr as order_wdplantnr,
 
-    DATA(lt_bms_started) = zcl_wr_pd_tour_helper=>get_bms_started_services(
-      VALUE #( FOR ls_s IN lt_services ( ls_s-serviceuuid ) ) ).
-
-    LOOP AT lt_services ASSIGNING FIELD-SYMBOL(<ls_service>).
-
-      READ TABLE lt_bms_started ASSIGNING FIELD-SYMBOL(<ls_started>)
-        WITH TABLE KEY service_uuid = <ls_service>-serviceuuid.
-      IF sy-subrc <> 0.
-        CONTINUE.
-      ENDIF.
-
-      APPEND VALUE #( %tky = <ls_service>-%tky ) TO failed-service.
-      APPEND VALUE #( %tky = <ls_service>-%tky
-                      %msg = new_message(
-                               id       = 'Z_MSG_SVR_TOUR_EXT'
-                               number   = '058'
-                               severity = if_abap_behv_message=>severity-error
-                               v1       = condense( |{ <ls_started>-reference_id ALPHA = OUT }| ) )
-                    ) TO reported-service.
-
-    ENDLOOP.
-
-  ENDMETHOD.
+  // 30.11.2026 lock in BMS status BEGONNEN: true hides the Edit button (07 §3.2)
+  @EndUserText.label: 'Bearbeiten gesperrt (BMS begonnen)'
+  cast( case /plce/tpdsrvcst.zz_bms_status
+          when 'BEGONNEN' then 'X'
+          else ''
+        end as abap_boolean ) as zz_bms_edit_locked
+}
