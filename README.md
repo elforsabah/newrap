@@ -6,6 +6,52 @@ lineItem: [{ criticality: 'service_criticality' }]
 annotate entity /PLCE/C_PDMNLServiceWR with
 
 {
+  // 30.11.2026: copy of PROLOGA's facets (MDE layer #CORE) plus the BMS header
+  // facet. A layer replaces the whole array, so refresh the copy when PROLOGA
+  // changes its facets. (07_Change_Lock §3.2)
+  @UI.facet: [{
+      id: 'F0_CoreDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetElement: '_ServiceCore',
+      targetQualifier: 'DefaultInformation'
+    },
+    {
+      id: 'F1_CoreDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetElement: '_ServiceCore',
+      targetQualifier: 'GeneralInformation'
+    },
+    {
+      id: 'F2_CoreDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetElement: '_ServiceCore',
+      targetQualifier: 'Location'
+    },
+    {
+      id: 'F3_CoreDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetElement: '_ServiceCore',
+      targetQualifier: 'Scheduling'
+    },
+    {
+      id: 'F4_CoreDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetElement: '_ServiceCore',
+      targetQualifier: 'Admin'
+    },
+    {
+      id: 'F10_WRDefault',
+      type: #FIELDGROUP_REFERENCE,
+      targetQualifier: 'WR_Default'
+    },
+    {
+      id: 'H1_BmsStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'BmsStatus'
+    }]
+  ServiceUUID;
+
   @UI.lineItem: [
      { position: 190, importance: #HIGH },
      {
@@ -20,8 +66,8 @@ annotate entity /PLCE/C_PDMNLServiceWR with
        importance          : #HIGH
 
      },
-     
-     { 
+
+     {
        type                : #FOR_ACTION,
        dataAction          : 'adjusttime',   // bound action name
        label               : 'Zeitanpassung ändern',
@@ -31,9 +77,9 @@ annotate entity /PLCE/C_PDMNLServiceWR with
        emphasized          : true,               // optional
        position            : 100,
        importance          : #HIGH
-       
-     }, 
-     
+
+     },
+
      {
        type                : #FOR_ACTION,
        dataAction          : 'terminateservice',   // bound action name
@@ -45,7 +91,7 @@ annotate entity /PLCE/C_PDMNLServiceWR with
        importance          : #HIGH
 
      },
-     
+
           {
        type                : #FOR_ACTION,
        dataAction          : 'anlageaendern',   // bound action name
@@ -57,11 +103,11 @@ annotate entity /PLCE/C_PDMNLServiceWR with
        importance          : #HIGH
 
      }
-     
+
    ]
-   
-   
-  
+
+
+
   @EndUserText.label: 'Fachbereich'
   @UI.selectionField: [{position: 20}]
   @Consumption.valueHelpDefinition: [
@@ -93,7 +139,12 @@ annotate entity /PLCE/C_PDMNLServiceWR with
   @UI.lineItem: [{ position: 137, importance: #HIGH , criticality: 'zz_main_pos_criticality'} ]
   zz_informational_group;
 //  zz_pobjnr_main;
- 
+
   @UI.hidden: true
   zz_bms_edit_locked;
+
+  // 30.11.2026: BMS status in the page header and in Abfalldaten (07_Change_Lock §3.2)
+  @UI.dataPoint: { qualifier: 'BmsStatus', title: 'BMS-Status' }
+  @UI.fieldGroup: [{ qualifier: 'WR_Default', position: 10, label: 'BMS-Status' }]
+  zz_bms_status;
 }
