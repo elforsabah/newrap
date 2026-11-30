@@ -1,9 +1,7 @@
-  @EndUserText.label: 'Entsorgungsanlage'
-  @UI.lineItem: [{ position: 132, importance: #HIGH }]
-  /PLCE/R_PDService._ExtCustom.order_wdplantnr,
-
-  // 30.11.2026 lock in BMS status BEGONNEN: read by @UI.updateHidden (07 §3.2)
+@Metadata.layer: #CUSTOMER
+@UI.updateHidden: #(zz_bms_edit_locked)
+annotate view /PLCE/C_PDMNLServiceWR with
+{
   @UI.hidden: true
-  /PLCE/R_PDService._ExtCustom.zz_bms_edit_locked,
-
-  _TourForRefresh
+  zz_bms_edit_locked;
+}
