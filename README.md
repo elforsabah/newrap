@@ -1,177 +1,62 @@
-@Metadata.layer: #CORE
-@UI: {
-  headerInfo: {
-    typeName: 'Service',
-    typeNamePlural: 'Services',
-    title: {
-      type: #STANDARD, value: 'ServiceId'
-    },
-    description: {
-      type: #STANDARD, value: 'ServiceTypeDescription'
-    }
-  },
-  presentationVariant: [{
-    sortOrder: [{
-      by: 'ServiceId', direction:  #DESC
-    }],
-   visualizations: [{ type: #AS_LINEITEM }]
-  }]
-}
+ // 30.11.2026 BMS status visible on the service page (07 §3.2)
+  @EndUserText.label: 'BMS-Status'
+  /PLCE/R_PDService._ExtCustom.zz_bms_status,
 
-annotate entity /PLCE/C_PDMNLServiceWR with
+
+  @Metadata.layer: #CUSTOMER
+@UI.updateHidden: #(zz_bms_edit_locked)
+annotate view /PLCE/C_PDMNLServiceWR with
 {
-
+  // Copy of PROLOGA's facets (MDE layer #CORE, state 30.11.2026) plus the
+  // BMS header facet. A layer replaces the whole array, so the copy must be
+  // refreshed when PROLOGA changes its facets.
   @UI.facet: [{
       id: 'F0_CoreDefault',
       type: #FIELDGROUP_REFERENCE,
       targetElement: '_ServiceCore',
       targetQualifier: 'DefaultInformation'
     },
-    { 
+    {
       id: 'F1_CoreDefault',
       type: #FIELDGROUP_REFERENCE,
       targetElement: '_ServiceCore',
-      targetQualifier: 'GeneralInformation'    
+      targetQualifier: 'GeneralInformation'
     },
-    { 
+    {
       id: 'F2_CoreDefault',
       type: #FIELDGROUP_REFERENCE,
       targetElement: '_ServiceCore',
-      targetQualifier: 'Location'    
+      targetQualifier: 'Location'
     },
-    { 
+    {
       id: 'F3_CoreDefault',
       type: #FIELDGROUP_REFERENCE,
       targetElement: '_ServiceCore',
-      targetQualifier: 'Scheduling'    
+      targetQualifier: 'Scheduling'
     },
-    { 
+    {
       id: 'F4_CoreDefault',
       type: #FIELDGROUP_REFERENCE,
       targetElement: '_ServiceCore',
-      targetQualifier: 'Admin'    
+      targetQualifier: 'Admin'
     },
     {
       id: 'F10_WRDefault',
       type: #FIELDGROUP_REFERENCE,
       targetQualifier: 'WR_Default'
+    },
+    {
+      id: 'H1_BmsStatus',
+      purpose: #HEADER,
+      type: #DATAPOINT_REFERENCE,
+      targetQualifier: 'BmsStatus'
     }]
-
-
-
-  @UI: {  lineItem: [ { position: 1 },
-                      { hidden: true },
-                      { type:#FOR_ACTION, dataAction:'AssignTour', label:'Assign Tour', invocationGrouping: #CHANGE_SET },
-                      { type:#FOR_ACTION, dataAction:'CreateTour', label:'Create Tour', invocationGrouping: #CHANGE_SET }                                                                                                         
-//                      { type:#FOR_ACTION, dataAction:'PlanAutomatically', label: 'Auto-Plan', invocationGrouping: #CHANGE_SET}
-                    ] }
   ServiceUUID;
 
-  @UI.lineItem: [{ position: 10, importance: #HIGH }]  
-  ReferenceId;
+  @UI.hidden: true
+  zz_bms_edit_locked;
 
-  @UI.fieldGroup: [{position: 20, qualifier: 'DefaultInformation' }]
-  ServiceId;
-  
-  @UI.fieldGroup: [{position: 50, qualifier: 'DefaultInformation' }]
-  AdditionalText;
-
-  @UI.lineItem: [{ position: 30, importance: #HIGH, cssDefault.width: '5rem'  }]
-  WorkStatusIcon;
-
-  @UI.lineItem: [{ position: 40, importance: #HIGH, cssDefault.width: '5rem'  }]
-  ServiceStatusIcon;
-
-  @UI.lineItem: [{ position: 50, importance: #HIGH }]
-  CustomerInfo;
-
-  @UI: { lineItem: [{ position: 60, importance: #HIGH }] }
-  FullAddress;
-
-  @UI.lineItem: [{ position: 70, importance: #HIGH }]
-  @UI.textArrangement: #TEXT_ONLY
-  ServiceType;
-
-  @UI: { lineItem: [{ position: 80, type: #AS_FIELDGROUP, valueQualifier: 'lfg_containertypeat', label: 'ContType At Loc #'}] }
-  @UI.fieldGroup: [ {qualifier: 'lfg_containertypeat', position: 10 }]  
-  ContainerTypeAtLocation;
-  @UI.lineItem: [{ hidden: true }]
-  @UI.fieldGroup: [ {position: 30, qualifier: 'WR_Default', type: #AS_CONNECTED_FIELDS, valueQualifier: 'cf_containertypeat' }]
-  @UI.connectedFields: [{ qualifier: 'cf_containertypeat', groupLabel: 'Container Type At Location', name: 'containertype',  template: '{containertype_count} {containertype}' }]
-  ContainerTypeAtLocationWiText;
-  @UI.lineItem: [{ hidden: true }]
-  @UI.fieldGroup: [{ qualifier: 'lfg_containertypeat', position: 20 }]
-  @UI.connectedFields: [{ qualifier: 'cf_containertypeat', name: 'containertype_count' }]
-  ContainerAtLocationCount;
-
-
-  @UI: { lineItem: [{ position: 90, type: #AS_FIELDGROUP, valueQualifier: 'lfg_containertypenew', label: 'Container Type New #' }] }
-  @UI.fieldGroup: [ {qualifier: 'lfg_containertypenew', position: 10 }]  
-  ContainerTypeNew;
-  @UI.lineItem: [{ hidden: true }]  
-  @UI.fieldGroup: [{position: 40, qualifier: 'WR_Default', type: #AS_CONNECTED_FIELDS, valueQualifier: 'cf_containertypenew' }]
-  @UI.connectedFields: [{ qualifier: 'cf_containertypenew', groupLabel: 'Container Type New', name: 'containertype',  template: '{containertype_count} {containertype}' }]
-  ContainerTypeNewWithText;
-  @UI.lineItem: [{ hidden: true }]
-  @UI.fieldGroup: [{ qualifier: 'lfg_containertypenew', position: 20 }]
-  @UI.connectedFields: [{ qualifier: 'cf_containertypenew', name: 'containertype_count' }]
-  ContainerNewCount;
-
-  @UI: { lineItem: [{ position: 100, type: #AS_FIELDGROUP, valueQualifier: 'lfg_material', label: 'Material #' }] }
-  @UI.fieldGroup: [{qualifier: 'lfg_material', position: 10 }]    
-  Material;
-  @UI.lineItem: [{ hidden: true }]
-  @UI.fieldGroup: [{position: 50, qualifier: 'WR_Default', type: #AS_CONNECTED_FIELDS, valueQualifier: 'cf_material' }]
-  @UI.connectedFields: [{ qualifier: 'cf_material', groupLabel: 'Material', name: 'material',  template: '{material_weight} {material}' }]
-  MaterialWithText;
-  
-  @UI.fieldGroup: [{position: 51, qualifier: 'WR_Default'  }]  
-  MaterialText;
-  
-  
-  @UI.lineItem: [{ hidden: true }]
-  @UI.fieldGroup: [{ qualifier: 'lfg_material', position: 20 }]
-  @UI.connectedFields: [{ qualifier: 'cf_material', name: 'material_weight' }]
-  MaterialWeight;
-
-  @UI.lineItem: [{ position: 110 }]
-  @UI.selectionField: [{ position: 40 }]
-  MaterialGroup;
-
-  @UI.lineItem: [{ position: 120 }]
-  @UI.selectionField: [{ position: 10 }]
-  RequestedDate;
-
-  @UI.lineItem: [{ position: 130 }]
-  TotalDuration;
-
-  @UI.lineItem: [{ position: 140, criticality: 'PlanningStatusCriticality' }]
-  @UI.selectionField: [{ position: 20 }]
-  PlanningStatus;
-  
-  @UI.lineItem: [{ position: 150 }]
-  TourId;
-  
-  @UI.lineItem: [{ position: 160 }]
-  ServiceFrequencyText;
-  
-  @UI.selectionField: [{ element: '_WorkAreaServices.WorkArea', position : 1 }]
-  _WorkAreaServices;
-  @UI.selectionField: [{ element: '_TourAssignments.TourId', position : 30 }]
-  _TourAssignments;
-    
-  @UI.lineItem: [{ hidden: true }]
-  MapTitle;
-
-  @UI.lineItem: [{ hidden: true }]
-  MapPopup;
- 
-  @UI.lineItem: [{ hidden: true }]
-  MapColor;
-          
-  @UI.lineItem: [{ hidden: true }]
-  MapHighlight;
-           
-  @UI.lineItem: [{ hidden: true }]
-  MapSymbol;
+  @UI.dataPoint: { qualifier: 'BmsStatus', title: 'BMS-Status' }
+  @UI.fieldGroup: [{ qualifier: 'WR_Default', position: 10, label: 'BMS-Status' }]
+  zz_bms_status;
 }
